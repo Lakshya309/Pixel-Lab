@@ -1,110 +1,258 @@
-# PIXEL LAB
+# Pixel Lab
 
-Local-first, GPU-accelerated image effects studio. Vanilla JS + Vite, WebGPU/WGSL for effects, Rust→WASM for CPU algorithms. No backend; nothing leaves the browser.
+**A photo editor and design studio that runs entirely in your browser.** Retouch and grade photos, add light and glass effects, turn pictures into ASCII art, make textured text, and lay out posters and social posts from 55 design styles, without needing to know Photoshop.
 
-## Run
+- **Local-first.** Nothing is uploaded. There is no account, server or cloud API. Your images, fonts and textures stay in this browser.
+- **GPU-powered.** Effects run as WebGPU shaders, so sliders update live even on large images.
+- **Non-destructive.** Every edit is a layer in a stack you can reorder, hide, fade, blend, clip and undo. Export renders at full resolution.
+
+---
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [What you can do](#what-you-can-do)
+3. [Effect library](#effect-library) (107 effects)
+4. [Start a design (guided layouts)](#start-a-design-guided-layouts)
+5. [Working with layers](#working-with-layers)
+6. [Crop](#crop)
+7. [Text and fonts](#text-and-fonts)
+8. [ASCII art](#ascii-art)
+9. [Textures, Color Range and lace](#textures-color-range-and-lace)
+10. [Keyboard shortcuts](#keyboard-shortcuts)
+11. [Exporting](#exporting)
+12. [How it works](#how-it-works)
+13. [Known limitations](#known-limitations)
+
+---
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 18 or newer and a browser with WebGPU (current Chrome or Edge).
 
 ```powershell
 npm install
-npm run dev        # http://127.0.0.1:5173
+npm run dev
 ```
 
-Needs a WebGPU browser (recent Chrome/Edge). Without WebGPU the app falls back to a Canvas 2D engine (reduced effect set, clearly labelled in the top-right badge). `?engine=canvas` forces the fallback.
+Open http://127.0.0.1:5173. Then:
 
-### Rust / WASM engine
+- **Start a design**: pick a format and a style to get a ready-made layout.
+- **Open image** or drop a photo on the window, then click effects on the left.
+- **Try a sample** if you just want to play.
 
-```powershell
-npm run build:wasm   # wasm-pack build rust-engine --target web --release
-```
+To build a static copy you can host anywhere: `npm run build` (output in `dist/`).
 
-Requires Rust (`rustup`, target `wasm32-unknown-unknown`) and `wasm-pack`. When `rust-engine/pkg` exists the app loads it automatically and the badge tooltip reads **Rust WASM CPU engine**; otherwise it uses a line-for-line JS mirror of the same algorithms (`src/cpu/algorithms.js`) and says so (**JS CPU engine (Rust WASM package not built)**).
+Without WebGPU the app switches to a smaller Canvas 2D engine and labels unsupported effects. Add `?engine=canvas` to the URL to force it.
 
-**Status: the Rust crate has not been compiled or run yet** — Rust was not installed on the machine where this was written. The JS mirror is what has been tested. Expect to fix small compile errors on the first `build:wasm`.
+---
 
-## What is in it
+## What you can do
 
-| Area | Contents |
+| You want to… | Use |
 |---|---|
-| Halftone (6) | Classic, CMYK (own angles + inks), Circular, Line, Newspaper, Wave |
-| Dithering (6) | Floyd-Steinberg + Atkinson (CPU), Bayer, Random, Blue-noise style, Pixel (GPU) |
-| Glitch (8) | RGB split, chromatic aberration, H/V displacement, scanlines, digital noise, VHS (GPU); pixel sorting (CPU) |
-| Gradient map (6) | Duotone, tritone, multi-stop (2–8 draggable stops), reverse, posterize map, contrast gradient |
-| Emboss & relief (6) | Classic, directional, bevel, edge relief, engraving, contour |
-| Texture & print (10) | Film grain, paper, risograph, xerox, noise overlay, dust & scratches, ink bleed, screen print, vintage, grunge (seeded) |
-| Additional (16) | Gaussian / motion / radial blur, glow, bloom, wave, ripple, swirl, pixelate, mosaic, Sobel, outline, posterize, solarize, invert, vignette |
+| Fix a photo: exposure, contrast, highlights, shadows, white balance | **Photo → Light & Colour**, **Levels** |
+| Change one colour (bluer sky, warmer skin, greener grass) | **Photo → Colour Mixer (HSL)** |
+| Make it look like film or a movie | **Photo → Film Looks** (16 looks), **Colour Wheels**, **Split Toning**, **Matte & Fade** |
+| Sharpen, add punch, remove haze | **Photo → Sharpen & Clarity** |
+| Black and white with control | **Photo → Black & White** (filters, infrared, tint) |
+| Add light | **Light → Light Leak, Lens Flare, Light Rays, Spotlight, Window Light, Colour Gels, Sun Glow** |
+| Modern glass looks | **Glass → Fluted (reeded) Glass, Frosted, Glass Blocks, Wavy, Liquid Glass Panel** |
+| ASCII / terminal / Matrix art | **ASCII → ASCII Art** |
+| Print and retro looks | **Dots** (halftone, dithering), **Textures** (grain, riso, xerox…), **Distort** (glitch, VHS) |
+| Chrome, gold, neon, liquid text on a transparent canvas | **Text** |
+| Cut something out by colour | **Photo → Color Range**, or select a picture and use **Cut out by colour** |
+| A poster or post with a proper layout | **Start a design** |
 
-Stack: add / remove / duplicate / reorder (drag or arrows) / enable / opacity / 7 blend modes / reset. Undo-redo (Ctrl+Z / Ctrl+Shift+Z), hold `\` for before/after, `F`/`0` fit, `1` 100%. 10 built-in presets + custom presets in `localStorage`. Export PNG / JPEG / WebP at original resolution.
+---
 
-## Architecture
+## Effect library
 
-```
-Original bitmap (never modified)
-  ├─ preview source (≤1200px) ─► GPU effect chain ─► canvas
-  └─ full-res source (export) ─► same chain ─► readback ─► PNG/JPEG/WebP
-```
+The left bar groups effects by what they do. Every effect has live thumbnails, and its settings show up on the right. The most useful settings are shown first; the rest are under **More settings**, and settings that do nothing with your current choices are hidden.
 
-- `src/gpu/` – device, pooled textures, pipelines, renderer; `shaders/*.wgsl` (common prelude + one file per category). Each effect is one or more fullscreen passes writing to pooled `rgba8unorm` textures; images stay on the GPU. A CPU effect (dither/sort) reads back, runs, and re-uploads that single stage.
-- `src/effects/*.js` + `src/effect-registry.js` – single source of truth for parameters, defaults and uniform packing; the UI is generated from it.
-- Parameters are in units of "pixels at 1200px", scaled by output size, so preview and export look the same (verified: mean difference ≈0–3/255 for the smooth effects).
-- `src/cpu/` – WASM loader + JS mirror. `rust-engine/` – the crate.
+### Photo: adjustments (7)
+- **Light & Colour**: exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, vibrance, saturation. Highlights and shadows use local averaging, so they recover detail and don't just flatten the image.
+- **Levels**: input black/white points, gamma, output range, on RGB or a single channel.
+- **Colour Mixer (HSL)**: hue, saturation and brightness for eight colour bands (reds, oranges, yellows, greens, aquas, blues, purples, magentas), with smooth blending between bands.
+- **Sharpen & Clarity**: sharpen with radius, clarity (midtone contrast), texture, and dehaze.
+- **Black & White**: per-colour brightness, Photoshop-style, plus presets (high contrast, infrared, red filter, blue filter, darker skies) and a tint.
+- **Color Range** and **Invert** (see below).
 
-## Known limitations
+### Photo: colour grading (4)
+- **Film Looks**: 16 graded looks: Teal & Orange, Portra, Cool Fade, Bleach Bypass, Cross Process, Matte, Seventies, Golden Hour, Moody, Noir, Pastel, Vivid, Arctic, Neon Night, Desert, Chrome. Each has an amount and extra fade.
+- **Colour Wheels**: lift / gamma / gain as a colour and strength for shadows, midtones and highlights, like a video grading panel. Includes a "keep brightness" option.
+- **Split Toning**: separate colours for shadows and highlights, with balance.
+- **Matte & Fade**: lifted blacks, soft highlight roll-off and muted shadows.
 
-- "Blue noise" dither is interleaved-gradient noise (blue-noise-like), not a void-and-cluster texture.
-- Canvas 2D fallback implements 24 of 58 effects; the rest are dimmed and skipped.
-- Export is limited by the GPU's max texture size (commonly 8192px); larger originals are exported at the largest size that fits (the dialog says so).
-- CPU stages (error diffusion, pixel sort) are debounced while dragging sliders.
-- Layout is desktop-first; under ~820px wide the right panel is hidden.
+### Photo: gradient maps (7)
+Preset gradient map, Duotone, Tritone, Multi-stop (2–8 draggable stops), Reverse, Posterize map, Contrast gradient.
 
-## Text effects & fonts (replaces the earlier text presets)
-The **Text** category has 18 presets (Clean Title, Meme Impact, Neon Glow, Retro 3D, Long Shadow, Outline, Sunset Gradient, Chrome,
-Gold Foil, Glitch, Sticker, Comic Pop, Fire, Vaporwave, Editorial Serif, Rubber Stamp, Label Tape, Letterpress). Each is a text
-layer in the effect stack (opacity, blend mode, reorder, undo, presets and export all work) with controls for text, font, size, weight,
-spacing, fill (solid / gradient / chrome / gold), outline, shadow, glow, 3D depth, long shadow, RGB split and a background box.
+### Light (7 + blur & stylize)
+- **Light Leak**: organic film-style leaks from any edge, two colours, with a hot core.
+- **Lens Flare**: a movable light with starburst, lens ghosts along the optical axis, a rainbow halo ring and an anamorphic streak.
+- **Light Rays**: god rays from bright parts of the image, aimed from any point.
+- **Spotlight**: a soft pool of light; darkens the rest, can be stretched and angled.
+- **Window Light**: shadows of blinds falling across the picture, with angle, perspective and warm light.
+- **Colour Gels**: two-colour gel lighting from one side to the other.
+- **Sun Glow & Haze**: a sun glow with atmospheric haze.
+- Also: Gaussian, Motion and Radial blur, Glow, Bloom, Sobel edges, Outline, Threshold, Posterize, Solarize, Vignette.
 
-Fonts: pick from your uploaded fonts, the installed fonts, or common web-safe ones.
-- **Add font file…** (or drop font files on the window): TTF, OTF, WOFF, WOFF2. Stored locally in IndexedDB and restored on next start.
-- **Load installed fonts**: lists the computer's installed fonts via the Local Font Access API (Chrome/Edge, asks permission).
-Text is drawn with Canvas 2D and composited on the GPU; sizes scale with the image so export matches the preview.
+Positions use 0–1 coordinates, so lights stay in place when you crop the canvas.
 
-## ASCII art and Texture Lab
+### Glass (5)
+- **Fluted Glass**: reeded / ribbed glass. Rib width, refraction, angle, rib shape (round reeds, sharp prism, soft wave), frost along the ribs, highlights, seam shadows, rainbow dispersion and tint.
+- **Frosted Glass**: grainy diffusion with sheen and tint.
+- **Glass Blocks**: a grid of lens tiles with bevel highlights and shadows.
+- **Wavy Glass**: flowing textured glass, tall or flat.
+- **Liquid Glass Panel**: a rounded glass card over the picture: blurs what's behind it, bends light at its edges with rainbow fringes, adds rim light and a soft shadow. Move and size it with the sliders.
 
-- **ASCII Art** (ASCII category): character size, ramps (classic, detailed, blocks, binary, dots, custom), image colours / two colours / cut-out, edge lines.
-- **Texture Lab**: Texture Emboss, Overlay, Displace and Wear. Pick a built-in procedural texture, or extract one from a photo ("From photo…" / "From current image"): drag a box over the surface, set detail and strength, keep "Seamless" on, save. Extracted textures persist in this browser (IndexedDB); nothing is uploaded.
-- Both need WebGPU; the Canvas 2D fallback skips them.
+### Distort (13)
+Glitch: RGB split, chromatic aberration, horizontal and vertical displacement, scanlines, digital noise, pixel sorting, VHS. Distort: wave, ripple, swirl, pixelate, mosaic.
 
-## Color Range, Invert and lace textures
+### Dots (12)
+Halftone: classic, CMYK (own angles and inks), circular, line, newspaper, wave. Dithering: Floyd–Steinberg, Atkinson, Bayer, random, blue-noise style, pixel.
 
-- **Adjust** category: Color Range (sampled colours, highlights, midtones, shadows; fuzziness; invert; mask / cut out / fill / colour splash) and Invert.
-- **Lace**: in Texture Lab, choose "From photo" and pick colours (or add Color Range, pick colours and press "Save selection as a texture…"). Then add Lace Bevel & Emboss and choose that texture.
+### Textures (21)
+- **Texture & print**: film grain, paper, risograph, xerox, noise, dust & scratches, ink bleed, screen print, vintage, grunge.
+- **Emboss & relief**: classic, directional, bevel, edge relief, engraving, contour.
+- **Texture Lab**: Lace Bevel & Emboss, Texture Emboss, Overlay, Displace, Wear.
 
-**Add images** (Texture Lab): drop or pick texture/pattern images. Each is classified as a design or a surface, extracted, given starting settings, applied and saved.
+### Text (19)
+See [Text and fonts](#text-and-fonts).
 
-## Clipping
+---
 
-The settings panel has an "Apply to" list for each effect: Whole image, or one element earlier in the stack (a text layer, Lace Bevel & Emboss, or a Color Range selection). The effect then only changes pixels inside that element. Hiding the element hides what is clipped to it. WebGPU only.
+## Start a design (guided layouts)
 
-## Several images and the clipboard
+Press **Start a design** in the toolbar or on the empty screen.
 
-- **Open image** makes a picture the canvas; pick several and the rest are placed on it. **Add images**, dropping files, or Ctrl+V places pictures on the current canvas.
-- Drag a picture to move it, use the corners to resize and the top knob to rotate (Shift = 15° steps). Arrow keys nudge.
-- Pictures are entries in the stack, so order, opacity, blend and "Apply to" work. An effect set to "Only <picture>" changes just that picture, and a picture set to "Only <text>" shows inside the text.
-- Ctrl+C copies the finished picture at full resolution.
-- Presets store effects only. Pictures last for the session and are not saved between visits.
+1. **Pick what you are making**: Instagram post, story, poster, Pinterest pin, YouTube thumbnail, slide, wide post or banner.
+2. **Pick a style**: 55 styles, from Neoclassical and Art Deco to Swiss, Y2K, Synthwave and Neo-Brutalism. Every card is a live example at your size. Filter by mood or search ("wedding", "gaming"). Open a card to read what the style looks like, what it's good for, its colours, fonts and the background that suits it.
+3. **Fill in the layout**: the canvas opens with the style's background and dashed boxes that say what goes where.
+   - **Add photo**, or drop a photo on a box: it fills the box and crops the overflow.
+   - **Add headline** / **Add details** place text in the style's font, colour and size. Text re-fits its box as you type.
+   - The style card (top left) shows your next step, the palette (click to copy), fonts, background advice and one-click finishing touches.
+4. **Try another style** restyles the same photos and words. Press **G** to hide the guides. Guides are never exported.
 
-## Color Range (Photoshop-style)
+---
 
-Color Range makes a selection and nothing else; it no longer turns into a texture. Pick with the eyedropper by clicking the canvas (Shift+click adds a colour, Alt+click removes one) or the thumbnail in the panel. Select can also be Reds, Yellows, Greens, Cyans, Blues, Magentas, Highlights, Midtones, Shadows or Skin tones. Fuzziness, Localized colour clusters with Range, Invert, a Selection / Image thumbnail and a Preview (Grayscale, Black matte, White matte, Quick mask) work as in Photoshop. To cut out a placed picture (for example keep only the lace from a photo of lace), select the picture and press "Cut out by colour": click what you want to keep, or Alt+click what you want gone. Only that picture changes, and the image underneath shows through where it was removed. Any effect whose Apply to is a picture now changes only that picture's own pixels, as clipping does in Photoshop. To change only the selected area, add an effect after it and set its Apply to to "Only Color Range". To keep a selection as a lace texture, press "Save selection as a texture…" at the bottom of the panel; it only saves, it never changes the canvas.
+## Working with layers
 
-## Start a design (guided)
+Everything you add (effects, pictures, text) goes into the **stack** at the bottom.
 
-Press "Start a design" (toolbar or the empty screen). 1) Pick what you are making: Instagram post, story, poster, Pinterest pin, YouTube thumbnail, slide, wide post or banner. 2) Pick a style: 55 styles, the 50 from "50 Design Styles Every Designer Should Know" (Neoclassical to Neo-Brutalism) plus Minimalism, Swiss, Editorial, Risograph and Grunge. Every card is a live example at your size; filter by mood or search ("wedding", "gaming"). Click one to read what it looks like, what it is good for, its colours, fonts and background. 3) The canvas opens with the style's background and dashed boxes that say what goes where. "Add photo" (or drop a photo on the box) fills the box and crops the overflow; "Add headline" / "Add details" place text in the style's font, colour and size. The style card (top left) shows the next step, the colours (click to copy), fonts, background advice and one-click finishing touches. Press G to hide the guides; they are never exported. "Try another style" restyles the same photos and words.
+- Drag to reorder. Each layer can be hidden, duplicated, reset, faded (opacity) and blended (normal, multiply, screen, overlay, soft light, hard light, difference).
+- **Apply to** (clipping): limit any effect to one element below it, such as a picture, a text layer, a lace texture or a Color Range selection.
+- **Several images**: **Add images**, drop files or press Ctrl+V to place pictures on the canvas. Drag to move, use the corners to resize, use the top knob to rotate (Shift snaps to 15°), arrow keys nudge. Pictures can be flipped, framed and cropped.
+- **Undo / redo** for everything; hold **\\** to compare with the original.
+- **Presets**: save a stack of effects and reuse it. 14 are built in.
+
+---
 
 ## Crop
 
-Press **Crop** in the toolbar or **C**. With a picture selected it crops that picture; with nothing selected it crops the canvas. Drag inside the box to move it, drag edges or corners to resize, pick Free / Original / 1:1 / 4:5 / 3:2 / 16:9 / 9:16 to lock the shape. Enter or double-click applies, Esc cancels. Works on rotated and flipped pictures.
+Press **Crop** or **C**.
 
-- **Picture crop** keeps the whole picture: the panel shows "Edit crop" and "Uncrop", and undo works. Pictures placed by "Start a design" become editable crops too.
-- **Canvas crop** makes the base image smaller and moves every picture, text and positioned effect so it stays where it was. It clears the undo history (the cut part is gone).
-#   P i x e l - L a b  
- 
+- **With a picture selected**, it crops that picture. The crop stays editable ("Edit crop" / "Uncrop" in the panel) and undo works.
+- **With nothing selected**, it crops the canvas. Pictures, text and positioned effects stay where they were. This clears the undo history.
+
+Drag the box or its handles, or lock the shape: Free, Original, 1:1, 4:5, 3:2, 16:9, 9:16. Press **Enter** or double-click to apply, **Esc** to cancel. Works on rotated and flipped pictures.
+
+---
+
+## Text and fonts
+
+Text layers sit on a transparent background by default (use **New canvas → Transparent** to make text-only artwork). There are 19 styles: Plain, Chrome, Liquid Chrome, Gold Foil, Holo Chrome, Ink Bleed, Wet Ink, Blurry Halftone (mono and colour), Halftone Fade, Liquify Chrome and Gel, Fluid Glass (outline and filled), Liquified Glass, Neon Tube, Glossy Gel, Grain Glow and Riso Misprint.
+
+Fonts:
+- **Installed fonts**: "Load installed fonts" lists your computer's fonts (Chrome/Edge asks permission).
+- **Add font file…** or drop a font on the window: TTF, OTF, WOFF and WOFF2. Fonts are stored in this browser and come back next time.
+
+---
+
+## ASCII art
+
+**ASCII → ASCII Art** turns any picture into characters, drawn live on the GPU.
+
+- **Character sets**: Classic, Detailed (70 characters), **Braille dots** (2×4 dots per cell, the finest detail), Blocks, Letters, **Katakana** (Matrix style), Shapes, Binary, Dots, or your own characters.
+- **Match shapes**: instead of choosing characters by brightness alone, it compares each cell's four quarters with each character's ink, so `/`, `(`, `_` and similar follow edges and faces stay readable.
+- **Edge lines**: draws `| / - \` along strong outlines.
+- **Colour**: image colours, two colours (terminal), gradient ink (two inks by brightness), **Matrix rain** (falling green streams) or cut out of colour.
+- **Smooth tones**: ordered dithering between characters for smoother gradients.
+- **Glow**, colour boost, contrast, brightness, a colour wash behind the characters, or the photo showing through.
+- **CRT screen**: curved glass, scanlines, an RGB phosphor mask and vignette.
+- **Transparent background**: keeps only the characters, ready to layer over anything.
+
+---
+
+## Textures, Color Range and lace
+
+- **Color Range** works like Photoshop's: pick colours with the eyedropper (Shift+click adds, Alt+click removes) or choose Reds, Yellows… Highlights, Midtones, Shadows or Skin tones. Includes Fuzziness, Localized colour clusters with Range, Invert, and previews (grayscale, black/white matte, quick mask). It only makes a selection. Add an effect after it and set **Apply to → Only Color Range** to change just that area.
+- **Cut out by colour**: select a picture and click what you want to keep (Alt+click what should go). The image underneath shows through.
+- **Texture Lab**: pick a built-in texture or extract one from any photo (drag a box over the surface; "Seamless" keeps it tileable). **Add images** turns texture photos into ready textures with suitable starting settings.
+- **Lace**: save a Color Range selection as a texture, then add **Lace Bevel & Emboss** and choose it.
+
+Saved textures and fonts live in this browser (IndexedDB). Nothing is uploaded.
+
+---
+
+## Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) | Undo / redo |
+| Ctrl+V | Paste an image onto the canvas |
+| Ctrl+C | Copy the finished image |
+| Hold \\ | Show the original |
+| 0 or F | Fit to screen |
+| 1 | Actual size |
+| C | Crop |
+| G | Show / hide design guides |
+| Delete | Remove the selected layer |
+| Arrow keys | Nudge the selected picture |
+| Enter / Esc | Apply / cancel crop |
+
+---
+
+## Exporting
+
+**Export** saves PNG (keeps transparency), JPEG or WebP at the original resolution. Every size-based setting is defined relative to the image, so the export matches the preview. Very large images are limited by the GPU's maximum texture size (usually 8192 px); the dialog tells you when it scales down.
+
+---
+
+## How it works
+
+```
+Original image (never modified)
+  ├─ preview copy (≤ 1200 px) ─► GPU effect chain ─► screen
+  └─ full-size copy ─────────► same chain ─► PNG / JPEG / WebP
+```
+
+| Folder | What's there |
+|---|---|
+| `src/effects/` | One file per family (`photo.js`, `lighting.js`, `glass.js`, `ascii.js`, …). Each effect declares its settings, defaults and how they map to shader uniforms; the settings panel is generated from this. |
+| `src/gpu/` | WebGPU device, pooled textures, pipelines and renderer. `shaders/*.wgsl` holds one shader per family plus a shared prelude (`common.wgsl`). Shaders are validated at startup. |
+| `src/cpu/` | Effects that need the CPU (error-diffusion dithering, pixel sorting), as JavaScript. An optional Rust→WASM build of the same code is set up in `rust-engine/`. |
+| `src/fallback/` | Canvas 2D engine used when WebGPU isn't available. |
+| `src/design/` | The 55 design styles and their layouts. |
+| `src/text/` | Text rendering and font loading. |
+| `src/ui/` | Toolbar, library, settings, stack, crop tool, design wizard and guides, Color Range, Texture Lab. |
+
+Stack: vanilla JavaScript (ES modules), Vite, HTML/CSS, Canvas 2D and WebGPU/WGSL. No framework, no backend.
+
+### Adding an effect
+1. Add an entry to a file in `src/effects/` with `id`, `name`, `category`, `shader`, `mode`, `params` and a `u(values, scale)` function that packs uniforms with `pack([...numbers], [...colours])`.
+2. Write or extend `src/gpu/shaders/<shader>.wgsl`. Read settings with `P(i)` and colours with `u.c[i]`.
+3. Optional: `main` (settings shown first), `when` (show a setting only when it applies), `aux` (an extra texture, such as the ASCII glyph atlas).
+
+### Optional Rust/WASM engine
+`npm run build:wasm` needs Rust and `wasm-pack`. It has **not** been built or tested yet; the JavaScript version is what runs and has been tested.
+
+---
+
+## Known limitations
+
+- **WebGPU is required** for most effects. The Canvas 2D fallback covers a subset (gradient maps, most glitches, a few halftone, dither, blur and texture effects, plus pictures and text). Photo adjustments, grading, lighting, glass, ASCII, Texture Lab and clipping are skipped there and marked in the UI.
+- Pictures you place and design layouts last for the session; presets save effect stacks only. There is no project file yet.
+- "Blue noise" dithering is a blue-noise-like pattern, not a true void-and-cluster texture.
+- The layout is made for desktop; under about 820 px wide the settings panel is hidden.
+- Error-diffusion dithering and pixel sorting run on the CPU and update after you stop dragging.

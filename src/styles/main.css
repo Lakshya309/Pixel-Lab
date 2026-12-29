@@ -1,0 +1,37 @@
+/* Three colours only: Seashell (surfaces), Midnight Violet (text, rail), French Blue (actions, selection).
+   Every other tone is a mix of these. Type: Segoe UI Variable, the current Windows UI face. */
+:root {
+  color-scheme: light;
+  --paper: #fff4eb;
+  --ink: #3d1534;
+  --blue: #3e4b8e;
+
+  --field: color-mix(in srgb, var(--paper) 94%, var(--ink));
+  --hover: color-mix(in srgb, var(--paper) 89%, var(--ink));
+  --stage: color-mix(in srgb, var(--paper) 87%, var(--ink));
+  --line: color-mix(in srgb, var(--paper) 84%, var(--ink));
+  --edge: color-mix(in srgb, var(--paper) 50%, var(--ink));
+  --dim: color-mix(in srgb, var(--ink) 76%, var(--paper));
+  --tint: color-mix(in srgb, var(--paper) 86%, var(--blue));
+  --blue-deep: color-mix(in srgb, var(--blue) 82%, var(--ink));
+
+  --text-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display-font: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r: 8px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 13px/1.4 var(--text-font); overflow: hidden; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--display-font); font-weight: 650; letter-spacing: -0.01em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--blue); color: var(--paper); }
+::placeholder { color: var(--dim); opacity: 1; }
+.scroll { overflow: hidden auto; scrollbar-gutter: stable; }
+.scroll, .stack { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.ico { display: block; flex: none; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+button, select, .fx-card, .st-card { transition: background-color 0.14s, border-color 0.14s, color 0.14s; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
