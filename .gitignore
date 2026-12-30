@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vercel/
+rust-engine/target/
+rust-engine/pkg/
+*.log
+.env*
+.claude/settings.local.json
