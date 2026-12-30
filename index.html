@@ -3,73 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pixel Lab</title>
+  <title>Pixel Lab: photo effects in your browser</title>
+  <meta name="description" content="A photo editor with 107 effects that runs in your browser. Your photos never leave your computer." />
+  <meta name="theme-color" content="#3d1534" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%233D1534'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%23FFF4EB'/%3E%3Crect x='8' y='8' width='4' height='4' fill='%23FFF4EB'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/landing/landing.css" />
 </head>
 <body>
-  <div id="app">
-    <nav id="rail" aria-label="Effect categories">
-      <div class="logo-mark" aria-hidden="true"><i></i><i></i></div>
-      <div id="groups"></div>
-    </nav>
-
-    <header id="toolbar">
-      <h1 class="logo">Pixel Lab</h1>
-      <button id="btn-design" class="btn accent" data-icon="magic" title="Pick what you are making and a style. You get a layout that shows where your photo and words go">Start a design</button>
-      <button id="btn-upload" class="btn" title="Open an image as the canvas. Pick several to place them all">Open image</button>
-      <button id="btn-add" class="btn" title="Place more images on this canvas">Add images</button>
-      <select id="new-canvas" class="btn" aria-label="New canvas" title="Start from a blank canvas"><option value="">New canvas</option><option value="transparent:1600x1000">Transparent 1600×1000</option><option value="transparent:1080x1080">Transparent 1080×1080</option><option value="transparent:1080x1920">Transparent 1080×1920</option><option value="transparent:3000x2000">Transparent 3000×2000</option><option value="grain:1080x1920">Grain gradient 1080×1920</option><option value="white:1600x1000">White 1600×1000</option><option value="black:1600x1000">Black 1600×1000</option></select>
-      <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
-      <div class="tb-spacer"></div>
-      <button id="btn-undo" class="icon-btn" data-icon="undo" aria-label="Undo" title="Undo (Ctrl+Z)"></button>
-      <button id="btn-redo" class="icon-btn" data-icon="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"></button>
-      <button id="btn-paste" class="icon-btn" data-icon="paste" aria-label="Paste image" title="Paste image (Ctrl+V)"></button>
-      <button id="btn-copy" class="icon-btn" data-icon="copy" aria-label="Copy finished image" title="Copy finished image (Ctrl+C)"></button>
-      <button id="btn-crop" class="btn" data-icon="crop" title="Crop the selected picture, or the whole canvas when no picture is selected (C)">Crop</button>
-      <button id="btn-before" class="btn toggle" data-icon="compare" aria-pressed="false" title="Show the original (or hold \ )">Compare</button>
-      <button id="btn-export" class="btn primary" title="Save at full resolution">Export</button>
-    </header>
-
-    <aside id="left" aria-label="Library">
-      <div class="side-head">
-        <input id="search" type="search" placeholder="Search all effects" aria-label="Search all effects" autocomplete="off" />
-      </div>
-      <div id="library" class="scroll"></div>
-    </aside>
-
-    <main id="viewport">
-      <div id="stage"><canvas id="preview"></canvas></div>
-      <div id="empty" class="empty">
-        <div class="empty-card">
-          <h2>What would you like to make?</h2>
-          <p>Pick a format and a style, and you get a ready layout that shows where your photo and words go. No design skills needed.</p>
-          <div class="row"><button id="empty-design" class="btn primary big">Start a design</button></div>
-          <p class="or">Or edit a photo: drop it here, paste with Ctrl+V, or</p>
-          <div class="row"><button id="empty-upload" class="btn big">Choose images</button><button id="empty-sample" class="btn big">Try a sample</button><button id="empty-blank" class="btn big" title="Transparent canvas for text effects">Blank canvas</button></div>
+  <section class="hero" id="hero">
+    <div class="pin">
+      <img class="hero-photo" src="/hero/greyhound.webp" alt="A greyhound in a blue racing vest, stretched out mid-leap over wet sand at dusk" width="1376" height="768" fetchpriority="high" />
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <nav class="strips" id="strips" aria-label="Twelve effects on this photo"></nav>
+      <header class="grid top">
+        <a class="logo" href="./">Pixel Lab</a>
+        <a class="link open" href="app.html">Open the editor</a>
+      </header>
+      <div class="grid copy" id="copy-on">
+        <h1><span class="line"><span id="h-a">This dog is wearing</span></span> <span class="line"><span><span id="h-n">twelve</span> effects</span></span></h1>
+        <div class="side">
+          <p class="rise">Each strip is one effect, running live on your graphics card. <span class="mouse">Point at a strip to see more of it, or click to open it in the editor.</span><span class="touch">Tap one to open it in the editor.</span></p>
+          <div class="acts rise">
+            <button class="btn" id="own" type="button">Try it on your photo</button>
+            <a class="link" href="app.html?design">Start a design</a>
+          </div>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
         </div>
       </div>
-      <div id="drop-hint" class="drop-hint">Drop to open</div>
-      <div class="view-info"><div id="engine-pill" class="pill" title="Rendering engine"><i></i><span></span></div><div id="hud"></div></div>
-      <div id="zoom" class="zoom">
-        <button id="z-out" class="icon-btn" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
-        <button id="z-100" class="z-label" title="Show at actual size (1)"><span id="z-label">100%</span></button>
-        <button id="z-in" class="icon-btn" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
-        <button id="z-fit" class="z-fit" title="Fit to screen (0)">Fit</button>
+      <div class="grid copy" id="copy-off" aria-hidden="true">
+        <h2>Take them all off and the photo is still there</h2>
+        <div class="side"><p>Effects sit on top of the picture. Hide one, reorder them or undo, and the original has not changed.</p></div>
       </div>
-    </main>
+      <p class="drop-note" id="drop-note" hidden>Drop it on the dog</p>
+    </div>
+  </section>
 
-    <aside id="right" aria-label="Settings">
-      <div id="controls" class="scroll"></div>
-    </aside>
+  <main id="jobs"></main>
 
-    <footer id="bottom" aria-label="Applied effects">
-      <div id="stack" class="stack"></div>
-      <button id="btn-reset" class="btn ghost" title="Remove all effects">Clear all</button>
-    </footer>
-  </div>
-
-  <div id="modal" class="modal" hidden></div>
-  <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="/src/main.js"></script>
+  <section class="grid end">
+    <h2>Your photo stays on your computer</h2>
+    <div class="end-text">
+      <p>There is no upload and no account. The editor opens the file from your disk, does the work on your own graphics card, and saves the result back.</p>
+      <p>All the effects need a current Chrome or Edge. Other browsers may get a smaller set.</p>
+      <a class="btn" href="app.html">Open the editor</a>
+    </div>
+  </section>
+  <script type="module" src="/src/landing/main.js"></script>
 </body>
 </html>

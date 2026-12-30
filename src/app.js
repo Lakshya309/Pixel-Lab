@@ -25,6 +25,8 @@ import { addAsset, placeNew, pruneAssets } from './layers.js';
 import { openExportDialog } from './export.js';
 import { restoreFonts, addFontFile, FONT_EXT } from './text/fonts.js';
 import { restoreTextures } from './textures/store.js';
+import { EFFECT_MAP } from './effect-registry.js';
+import { takeHandoff } from './handoff.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -75,6 +77,7 @@ export async function startApp() {
   const getPipeline = () => pipeline;
 
   initPresets();
+  subscribe('image', () => document.body.classList.toggle('has-image', !!state.image));
   const view = initCanvasView(
     { viewport: $('viewport'), stage: $('stage'), canvas, empty: $('empty'), dropHint: $('drop-hint'), hud: $('hud') },
     (files) => openFiles(files)
@@ -207,6 +210,18 @@ export async function startApp() {
   const sample = await makeSample();
   await pipeline.setThumbSource(sample.bitmap);
   emit('status');
+
+  // links from the front page: ?effect=<id> opens a photo with that effect on it, ?design opens the guided start
+  const q = new URLSearchParams(location.search);
+  const linked = q.get('effect');
+  if (linked && EFFECT_MAP[linked]) {
+    try {
+      const own = q.has('own') && await takeHandoff();
+      const blob = own || await (await fetch(import.meta.env.BASE_URL + 'hero/greyhound.webp')).blob();
+      await setImage(await loadFile(new File([blob], own ? 'Your photo.png' : 'greyhound.webp', { type: blob.type || 'image/png' })));
+      fx.addEffect(linked);
+    } catch (e) { console.error(e); toast('Could not open that photo. Choose an image to start.', true); }
+  } else if (q.has('design')) startDesign();
 
   // test / automation hooks
   window.__pixellab = { state, engine, pipeline, fx, history, loadSample, newCanvas, openFiles, createDesign, startDesign, copyImage, pasteImage, view, cpuStatus };

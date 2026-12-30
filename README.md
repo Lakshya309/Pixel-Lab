@@ -35,7 +35,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Then:
+Open http://127.0.0.1:5173 for the front page, or http://127.0.0.1:5173/app.html for the editor. In the editor:
 
 - **Start a design**: pick a format and a style to get a ready-made layout.
 - **Open image** or drop a photo on the window, then click effects on the left.
@@ -43,7 +43,7 @@ Open http://127.0.0.1:5173. Then:
 
 To build a static copy you can host anywhere: `npm run build` (output in `dist/`).
 
-Without WebGPU the app switches to a smaller Canvas 2D engine and labels unsupported effects. Add `?engine=canvas` to the URL to force it.
+Without WebGPU the app switches to a smaller Canvas 2D engine and labels unsupported effects. Add `?engine=canvas` to the editor's URL to force it.
 
 ---
 
@@ -68,7 +68,7 @@ Without WebGPU the app switches to a smaller Canvas 2D engine and labels unsuppo
 
 ## Effect library
 
-The left bar groups effects by what they do. Every effect has live thumbnails, and its settings show up on the right. The most useful settings are shown first; the rest are under **More settings**, and settings that do nothing with your current choices are hidden.
+The left bar groups effects by what they do. Every effect has a cover: an AI-generated photo run through that real effect. Once you have a picture open, point at a cover to see the effect on your own picture. Its settings show up on the right. The most useful settings are shown first; the rest are under **More settings**, and settings that do nothing with your current choices are hidden.
 
 ### Photo: adjustments (7)
 - **Light & Colour**: exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, vibrance, saturation. Highlights and shadows use local averaging, so they recover detail and don't just flatten the image.
@@ -235,6 +235,9 @@ Original image (never modified)
 | `src/fallback/` | Canvas 2D engine used when WebGPU isn't available. |
 | `src/design/` | The 55 design styles and their layouts. |
 | `src/text/` | Text rendering and font loading. |
+| `index.html`, `src/landing/` | The front page. `hero-gl.js` draws one photo in 12 strips with a different effect in each (WebGL 2); `groups.js` lists the effects shown below it. |
+| `app.html` | The editor. `?effect=<id>` opens it with an effect on a photo, `?design` opens the guided start. |
+| `public/covers/`, `tools/covers/` | Library covers, the photos they are made from, and the script that makes them. |
 | `src/ui/` | Toolbar, library, settings, stack, crop tool, design wizard and guides, Color Range, Texture Lab. |
 
 Stack: vanilla JavaScript (ES modules), Vite, HTML/CSS, Canvas 2D and WebGPU/WGSL. No framework, no backend.
@@ -242,7 +245,8 @@ Stack: vanilla JavaScript (ES modules), Vite, HTML/CSS, Canvas 2D and WebGPU/WGS
 ### Adding an effect
 1. Add an entry to a file in `src/effects/` with `id`, `name`, `category`, `shader`, `mode`, `params` and a `u(values, scale)` function that packs uniforms with `pack([...numbers], [...colours])`.
 2. Write or extend `src/gpu/shaders/<shader>.wgsl`. Read settings with `P(i)` and colours with `u.c[i]`.
-3. Optional: `main` (settings shown first), `when` (show a setting only when it applies), `aux` (an extra texture, such as the ASCII glyph atlas).
+3. Make its cover: see the steps at the top of `tools/covers/receive.mjs`.
+4. Optional: `main` (settings shown first), `when` (show a setting only when it applies), `aux` (an extra texture, such as the ASCII glyph atlas).
 
 ### Optional Rust/WASM engine
 `npm run build:wasm` needs Rust and `wasm-pack`. It has **not** been built or tested yet; the JavaScript version is what runs and has been tested.

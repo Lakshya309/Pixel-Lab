@@ -62,7 +62,12 @@ export function initSidebar({ search, rail, library }, getPipeline, getEngine, t
     star.title = state.favorites.has(def.id) ? 'Remove from Saved' : 'Save for later';
     star.setAttribute('aria-label', star.title);
     star.onclick = (e) => { e.stopPropagation(); toggleFavorite(def.id); };
-    b.append(cv, nm, star);
+    // the cover shows the effect at its best; pointing at the card shows it on your own picture
+    const cover = el('img', 'cover');
+    cover.src = import.meta.env.BASE_URL + 'covers/' + def.id + '.webp';
+    cover.alt = ''; cover.loading = 'lazy'; cover.decoding = 'async';
+    cover.onerror = () => cover.remove();
+    b.append(cv, cover, nm, star);
     b.onclick = () => addEffect(def.id);
     b.onkeydown = (e) => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); addEffect(def.id); } };
     paintThumb(def.id);
