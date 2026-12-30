@@ -6,3 +6,6 @@ rust-engine/pkg/
 *.log
 .env*
 .claude/settings.local.json
+
+.vercel
+.env*
