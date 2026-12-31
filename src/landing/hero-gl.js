@@ -1,4 +1,5 @@
-// The hero: one photo, cut along the 12-column grid, with a different effect drawn in each column.
+// The hero: one photo with one effect over all of it. A new effect spreads sideways from the name you point at,
+// and the 12-column grid is used to bring the effect on at load and take it off as you scroll.
 // WebGL 2, so it also runs where WebGPU does not. The editor's own versions are in src/gpu/shaders.
 const VERT = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -8,8 +9,8 @@ precision highp float;
 uniform sampler2D T, G;      // photo, glyph strip
 uniform vec2 R, P;           // size and pointer, CSS px
 uniform vec4 M;              // px -> photo uv
-uniform float D, K, t, E[13], A[12];   // pixel ratio, texels per px, seconds, strip edges, how much of each effect is on
-uniform int F[12];
+uniform float D, K, t, X, Q, A[12];   // pixel ratio, texels per px, seconds, where the new effect starts, how far it has spread (px), how much of each column is on
+uniform int F0, F1;                  // effect showing now, effect spreading over it
 out vec4 o;
 const vec3 INK = vec3(.24, .082, .204), PAPER = vec3(1., .957, .922), BLUE = vec3(.243, .294, .557);
 float lum(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
@@ -70,18 +71,19 @@ vec3 fx(int f, vec2 p, float x0){
 }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, R.y * D - gl_FragCoord.y) / D;
-  int i = 0; for (int k = 1; k < 12; k++) if (p.x >= E[k]) i = k;
-  vec3 c = S(p);
+  int i = clamp(int(p.x / R.x * 12.), 0, 11);
   float edge = A[i] * (R.y + 8.) - 4.;
+  vec3 c;
   if (p.y < edge) {
-    c = clamp(fx(F[i], p, E[i]), 0., 1.);
-    if (p.x - E[i] < 1. && i > 0) c = vec3(.114, .04, .1);
-  }
+    float d = abs(p.x - X) - Q;
+    c = clamp(fx(d < 0. ? F1 : F0, p, 0.), 0., 1.);
+    if (Q > 0. && abs(d) < 1.5) c = BLUE * 1.3;
+  } else c = S(p);
   if (A[i] > .001 && A[i] < .999 && abs(p.y - edge) < 2.) c = BLUE * 1.3; // the wipe
   o = vec4(c, 1.);
 }`;
 
-export function createHero(canvas, count) {
+export function createHero(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
   if (!gl) return null;
   const prog = gl.createProgram();
@@ -96,7 +98,7 @@ export function createHero(canvas, count) {
   gl.useProgram(prog);
   gl.bindVertexArray(gl.createVertexArray());
   const at = (n) => gl.getUniformLocation(prog, n);
-  const U = { T: at('T'), G: at('G'), R: at('R'), P: at('P'), M: at('M'), D: at('D'), K: at('K'), t: at('t'), E: at('E'), A: at('A'), F: at('F') };
+  const U = { T: at('T'), G: at('G'), R: at('R'), P: at('P'), M: at('M'), D: at('D'), K: at('K'), t: at('t'), X: at('X'), Q: at('Q'), A: at('A'), F0: at('F0'), F1: at('F1') };
   gl.uniform1i(U.T, 0); gl.uniform1i(U.G, 1);
 
   const upload = (unit, source) => {
@@ -119,7 +121,7 @@ export function createHero(canvas, count) {
   let photo = null, iw = 1, ih = 1, focus = [0.5, 0.4];
   return {
     setPhoto(source, w, h, f = [0.5, 0.4]) { if (photo) gl.deleteTexture(photo); photo = upload(0, source); iw = w; ih = h; focus = f; },
-    draw({ edges, on, effects, time, pointer }) {
+    draw({ on, from, to, origin, spread, time, pointer }) {
       if (!photo) return;
       const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
       const W = Math.round(w * dpr), H = Math.round(h * dpr);
@@ -127,14 +129,10 @@ export function createHero(canvas, count) {
       gl.viewport(0, 0, W, H);
       const s = Math.max(w / iw, h / ih);
       const ox = (w - iw * s) * focus[0], oy = (h - ih * s) * focus[1];
-      const e = new Float32Array(13).fill(w + 9999); edges.forEach((x, i) => (e[i] = x));
-      const a = new Float32Array(12); on.forEach((x, i) => (a[i] = x));
-      const f = new Int32Array(12); effects.forEach((x, i) => (f[i] = x));
       gl.uniform2f(U.R, w, h); gl.uniform2f(U.P, pointer[0], pointer[1]); gl.uniform1f(U.D, dpr); gl.uniform1f(U.K, 1 / s); gl.uniform1f(U.t, time);
       gl.uniform4f(U.M, 1 / (iw * s), 1 / (ih * s), -ox / (iw * s), -oy / (ih * s));
-      gl.uniform1fv(U.E, e); gl.uniform1fv(U.A, a); gl.uniform1iv(U.F, f);
+      gl.uniform1f(U.X, origin * w); gl.uniform1f(U.Q, spread * w); gl.uniform1fv(U.A, new Float32Array(on)); gl.uniform1i(U.F0, from); gl.uniform1i(U.F1, to);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    count,
   };
 }

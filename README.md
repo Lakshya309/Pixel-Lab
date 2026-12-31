@@ -6,6 +6,8 @@
 - **GPU-powered.** Effects run as WebGPU shaders, so sliders update live even on large images.
 - **Non-destructive.** Every edit is a layer in a stack you can reorder, hide, fade, blend, clip and undo. Export renders at full resolution.
 
+**Try it: [pixel-lab-two-khaki.vercel.app](https://pixel-lab-two-khaki.vercel.app)** (or go straight to [the editor](https://pixel-lab-two-khaki.vercel.app/app))
+
 ---
 
 ## Contents
@@ -235,7 +237,7 @@ Original image (never modified)
 | `src/fallback/` | Canvas 2D engine used when WebGPU isn't available. |
 | `src/design/` | The 55 design styles and their layouts. |
 | `src/text/` | Text rendering and font loading. |
-| `index.html`, `src/landing/` | The front page. `hero-gl.js` draws one photo in 12 strips with a different effect in each (WebGL 2); `groups.js` lists the effects shown below it. |
+| `index.html`, `src/landing/` | The front page. `hero-gl.js` draws one photo and spreads the effect you point at over all of it (WebGL 2); `groups.js` lists the effects shown below it. |
 | `app.html` | The editor. `?effect=<id>` opens it with an effect on a photo, `?design` opens the guided start. |
 | `public/covers/`, `tools/covers/` | Library covers, the photos they are made from, and the script that makes them. |
 | `src/ui/` | Toolbar, library, settings, stack, crop tool, design wizard and guides, Color Range, Texture Lab. |

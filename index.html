@@ -14,18 +14,18 @@
     <div class="pin">
       <img class="hero-photo" src="/hero/greyhound.webp" alt="A greyhound in a blue racing vest, stretched out mid-leap over wet sand at dusk" width="1376" height="768" fetchpriority="high" />
       <canvas id="gl" aria-hidden="true"></canvas>
-      <nav class="strips" id="strips" aria-label="Twelve effects on this photo"></nav>
+      <nav class="strips" id="strips" aria-label="Try an effect on this photo"></nav>
       <header class="grid top">
         <a class="logo" href="./">Pixel Lab</a>
         <a class="link open" href="app.html">Open the editor</a>
       </header>
       <div class="grid copy" id="copy-on">
-        <h1><span class="line"><span id="h-a">This dog is wearing</span></span> <span class="line"><span><span id="h-n">twelve</span> effects</span></span></h1>
+        <h1><span class="line"><span id="h-a">This dog is wearing</span></span> <span class="line"><span id="h-n">Halftone</span></span></h1>
         <div class="side">
-          <p class="rise">Each strip is one effect, running live on your graphics card. <span class="mouse">Point at a strip to see more of it, or click to open it in the editor.</span><span class="touch">Tap one to open it in the editor.</span></p>
+          <p class="rise"><span class="mouse">Point at a name</span><span class="touch">Tap a name</span> to put that effect on the whole photo. The editor has 107 of them.</p>
           <div class="acts rise">
             <button class="btn" id="own" type="button">Try it on your photo</button>
-            <a class="link" href="app.html?design">Start a design</a>
+            <a class="link" id="edit" href="app.html?effect=halftone-classic">Edit with Halftone</a>
           </div>
           <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
         </div>
@@ -45,7 +45,7 @@
     <div class="end-text">
       <p>There is no upload and no account. The editor opens the file from your disk, does the work on your own graphics card, and saves the result back.</p>
       <p>All the effects need a current Chrome or Edge. Other browsers may get a smaller set.</p>
-      <a class="btn" href="app.html">Open the editor</a>
+      <div class="acts"><a class="btn" href="app.html">Open the editor</a><a class="link" href="app.html?design">Start a design</a></div>
     </div>
   </section>
   <script type="module" src="/src/landing/main.js"></script>
