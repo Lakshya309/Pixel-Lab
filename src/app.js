@@ -19,7 +19,7 @@ import { PREVIEW_MAX } from './image-pipeline.js';
 import { initColorRangePicker } from './ui/color-range.js';
 import { openDesignWizard, rememberFormat } from './ui/design-wizard.js';
 import { initDesignGuide, restyle } from './ui/design-guide.js';
-import { zonesFor, FORMAT_MAP } from './design/styles.js';
+import { zonesFor, FORMAT_MAP, STYLE_MAP } from './design/styles.js';
 import { drawBackground } from './design/draw.js';
 import { addAsset, placeNew, pruneAssets } from './layers.js';
 import { openExportDialog } from './export.js';
@@ -45,8 +45,24 @@ export function toast(msg, err = false) {
   toastTimer = setTimeout(() => (t.hidden = true), err ? 6000 : 2600);
 }
 
+/** Settings for an effect given in a link. Anything the effect does not know, or cannot hold, is left out. */
+function paramsFrom(q, def) {
+  const out = {};
+  for (const p of def.params) {
+    const t = q.get(p.key);
+    if (t === null || t === '') continue;
+    if (p.type === 'range' && Number.isFinite(+t)) out[p.key] = Math.min(p.max, Math.max(p.min, +t));
+    else if (p.type === 'color' && /^#[0-9a-f]{6}$/i.test(t)) out[p.key] = t;
+    else if (p.type === 'select') { const o = p.options.find(([v]) => String(v) === t); if (o) out[p.key] = o[0]; }
+  }
+  return out;
+}
+
 export async function startApp() {
-  const forceCanvas = new URLSearchParams(location.search).get('engine') === 'canvas';
+  const q = new URLSearchParams(location.search);
+  const embed = q.has('embed'); // running inside the front page
+  document.documentElement.classList.toggle('embed', embed);
+  const forceCanvas = q.get('engine') === 'canvas';
   await initCpuEngine();
   await restoreFonts();
   await restoreTextures();
@@ -62,7 +78,7 @@ export async function startApp() {
   if (!engine) {
     engine = new CanvasEngine();
     console.warn('WebGPU unavailable, using Canvas 2D fallback:', gpuFailure);
-    toast('WebGPU unavailable — using the Canvas 2D fallback with a reduced effect set.', true);
+    if (!embed) toast('WebGPU unavailable — using the Canvas 2D fallback with a reduced effect set.', true);
   }
   state.engine.kind = engine.kind;
   state.engine.label = engine.kind === 'webgpu' ? engine.description : 'Canvas 2D fallback (no WebGPU)';
@@ -211,19 +227,24 @@ export async function startApp() {
   await pipeline.setThumbSource(sample.bitmap);
   emit('status');
 
-  // links from the front page: ?effect=<id> opens a photo with that effect on it, ?design opens the guided start
-  const q = new URLSearchParams(location.search);
+  // links from the front page: ?effect=<id> opens a photo with that effect on it (its settings can follow, as in &cell=12),
+  // ?design opens the guided start, ?design=<style> opens a poster in that style
+  const openSample = async (own) => {
+    const blob = own || await (await fetch(import.meta.env.BASE_URL + 'hero/greyhound.webp')).blob();
+    await setImage(await loadFile(new File([blob], own ? 'Your photo.png' : 'greyhound.webp', { type: blob.type || 'image/png' })));
+  };
   const linked = q.get('effect');
   if (linked && EFFECT_MAP[linked]) {
     try {
-      const own = q.has('own') && await takeHandoff();
-      const blob = own || await (await fetch(import.meta.env.BASE_URL + 'hero/greyhound.webp')).blob();
-      await setImage(await loadFile(new File([blob], own ? 'Your photo.png' : 'greyhound.webp', { type: blob.type || 'image/png' })));
-      fx.addEffect(linked);
+      await openSample(q.has('own') && await takeHandoff());
+      fx.addEffect(linked, paramsFrom(q, EFFECT_MAP[linked]));
     } catch (e) { console.error(e); toast('Could not open that photo. Choose an image to start.', true); }
-  } else if (q.has('design')) startDesign();
+  } else if (STYLE_MAP[q.get('design')]) await createDesign(FORMAT_MAP.poster, STYLE_MAP[q.get('design')]);
+  else if (q.has('design')) startDesign();
+  else if (embed) await openSample();
 
   // test / automation hooks
   window.__pixellab = { state, engine, pipeline, fx, history, loadSample, newCanvas, openFiles, createDesign, startDesign, copyImage, pasteImage, view, cpuStatus };
+  if (embed) parent.postMessage('pixellab-ready', location.origin);
   return { engine, pipeline };
 }

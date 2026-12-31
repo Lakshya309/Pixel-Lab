@@ -84,3 +84,13 @@
   #groups button { min-width: 64px; }
   #left .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* inside the front page: the logo is not a way out, and on a phone only the picture and its settings are shown */
+.embed .logo-mark { pointer-events: none; }
+@media (max-width: 760px) {
+  .embed #app { grid-template-rows: 52% 48%; grid-template-areas: "view" "right"; height: 100vh; overflow: hidden; }
+  .embed :is(#toolbar, #bottom, #rail, #left, .zoom) { display: none; }
+  .embed #viewport { touch-action: pan-y; }
+  .embed #right { min-height: 0; border-top: 1px solid var(--line); }
+  .embed #right .scroll { flex: 1; overflow: hidden auto; }
+}

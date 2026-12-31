@@ -376,8 +376,8 @@ function fakePhoto(g, x, y, w, h, seed) {
   g.restore();
 }
 
-/** Example of a style in a format: background, stand-in photos and its type. Used on the style cards. */
-export function drawExample(canvas, style, zones, W, H) {
+/** Example of a style in a format: background, photos and its type. Used on the style cards. Without `photo` a drawn stand-in is used. */
+export function drawExample(canvas, style, zones, W, H, photo = null) {
   const g = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   drawBackground(g, style, W, H, zones);
@@ -385,7 +385,9 @@ export function drawExample(canvas, style, zones, W, H) {
     if (z.kind === 'photo') {
       const r = style.layout === 'bento' || style.id === 'glass' ? Math.min(W, H) * 0.03 : 0;
       g.save(); g.beginPath(); g.roundRect(z.x * W, z.y * H, z.w * W, z.h * H, r); g.clip();
-      fakePhoto(g, z.x * W, z.y * H, z.w * W, z.h * H, i);
+      const [x, y, w, h] = [z.x * W, z.y * H, z.w * W, z.h * H];
+      if (photo) { const s = Math.max(w / photo.width, h / photo.height); g.drawImage(photo, x + (w - photo.width * s) / 2, y + (h - photo.height * s) / 2, photo.width * s, photo.height * s); }
+      else fakePhoto(g, x, y, w, h, i);
       g.restore();
     }
   });

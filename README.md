@@ -173,13 +173,14 @@ Fonts:
 
 ## ASCII art
 
-**ASCII → ASCII Art** turns any picture into characters, drawn live on the GPU.
+**ASCII → ASCII Art** turns any picture into characters, drawn live on the GPU. Each spot of the picture is measured on a 3×6 grid and compared with the shape of every character, so the one that *looks* most like it is used. Small characters (8 px by default) keep faces, fur and lettering readable.
 
 - **Character sets**: Classic, Detailed (70 characters), **Braille dots** (2×4 dots per cell, the finest detail), Blocks, Letters, **Katakana** (Matrix style), Shapes, Binary, Dots, or your own characters.
-- **Match shapes**: instead of choosing characters by brightness alone, it compares each cell's four quarters with each character's ink, so `/`, `(`, `_` and similar follow edges and faces stay readable.
+- **Match shapes**: turn it off to choose characters by brightness alone.
+- **Detail**: raises local contrast before the characters are chosen, so fine lines survive.
 - **Edge lines**: draws `| / - \` along strong outlines.
 - **Colour**: image colours, two colours (terminal), gradient ink (two inks by brightness), **Matrix rain** (falling green streams) or cut out of colour.
-- **Smooth tones**: ordered dithering between characters for smoother gradients.
+- **Smooth tones**: with image colours, lights the ink so each character gives back the picture's own brightness; with fixed inks, dithers between characters.
 - **Glow**, colour boost, contrast, brightness, a colour wash behind the characters, or the photo showing through.
 - **CRT screen**: curved glass, scanlines, an RGB phosphor mask and vignette.
 - **Transparent background**: keeps only the characters, ready to layer over anything.
@@ -237,7 +238,7 @@ Original image (never modified)
 | `src/fallback/` | Canvas 2D engine used when WebGPU isn't available. |
 | `src/design/` | The 55 design styles and their layouts. |
 | `src/text/` | Text rendering and font loading. |
-| `index.html`, `src/landing/` | The front page. `hero-gl.js` draws one photo and spreads the effect you point at over all of it (WebGL 2); `groups.js` lists the effects shown below it. |
+| `index.html`, `src/landing/` | The front page. The editor in the hero is the real one (`app.html?embed` in a frame); `demo.js` makes the edits in `looks.js` by moving its sliders until the visitor takes over, and passes a dropped photo to it. `lettering.js` has the same engine draw the second line of the headline, so it wears the effect that is on the photo. `groups.js` lists the before and after pictures. The fonts in `public/fonts` (Climate Crisis, Familjen Grotesk) are under the SIL Open Font License, included there. The effect wall and the design posters are built from the editor's own lists. |
 | `app.html` | The editor. `?effect=<id>` opens it with an effect on a photo, `?design` opens the guided start. |
 | `public/covers/`, `tools/covers/` | Library covers, the photos they are made from, and the script that makes them. |
 | `src/ui/` | Toolbar, library, settings, stack, crop tool, design wizard and guides, Color Range, Texture Lab. |

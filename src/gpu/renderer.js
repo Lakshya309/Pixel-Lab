@@ -117,7 +117,7 @@ export class GpuEngine {
     for (let i = 0; i < passes; i++) {
       out = this.tm.acquire(w, h);
       this._writeUniforms(w, h, v.seed ?? 0, def.mode ?? 0, i, passes, packed);
-      this._draw(pipeline, input, aux, out);
+      this._draw(pipeline, input, aux, out, base); // later passes can still read the untouched picture
       if (input !== base) this.tm.release(input);
       input = out;
     }

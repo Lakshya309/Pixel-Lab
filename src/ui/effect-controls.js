@@ -115,7 +115,7 @@ export function initEffectControls(root) {
         num.type = 'number'; num.min = p.min; num.max = p.max; num.step = p.step;
         const unit = el('span', 'unit', p.unit || '');
         const rng = el('input');
-        rng.type = 'range'; rng.min = p.min; rng.max = p.max; rng.step = p.step;
+        rng.type = 'range'; rng.dataset.key = p.key; rng.min = p.min; rng.max = p.max; rng.step = p.step;
         rng.value = num.value = v[p.key];
         num.value = fmt(v[p.key], p.step);
         rng.addEventListener('input', () => { num.value = fmt(rng.value, p.step); setParam(fx.id, p.key, +rng.value, false); mark(); });

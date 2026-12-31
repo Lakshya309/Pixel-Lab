@@ -5,47 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pixel Lab: photo effects in your browser</title>
   <meta name="description" content="A photo editor with 107 effects that runs in your browser. Your photos never leave your computer." />
-  <meta name="theme-color" content="#3d1534" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%233D1534'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%23FFF4EB'/%3E%3Crect x='8' y='8' width='4' height='4' fill='%23FFF4EB'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#8fd3ee" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23171B22'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%238FD3EE'/%3E%3Crect x='8' y='8' width='4' height='4' fill='%23FF5A3C'/%3E%3C/svg%3E" />
+  <link rel="preload" href="/fonts/climate-crisis.woff" as="font" type="font/woff" crossorigin />
   <link rel="stylesheet" href="/src/landing/landing.css" />
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <section class="hero" id="hero">
-    <div class="pin">
-      <img class="hero-photo" src="/hero/greyhound.webp" alt="A greyhound in a blue racing vest, stretched out mid-leap over wet sand at dusk" width="1376" height="768" fetchpriority="high" />
-      <canvas id="gl" aria-hidden="true"></canvas>
-      <nav class="strips" id="strips" aria-label="Try an effect on this photo"></nav>
-      <header class="grid top">
-        <a class="logo" href="./">Pixel Lab</a>
-        <a class="link open" href="app.html">Open the editor</a>
-      </header>
-      <div class="grid copy" id="copy-on">
-        <h1><span class="line"><span id="h-a">This dog is wearing</span></span> <span class="line"><span id="h-n">Halftone</span></span></h1>
-        <div class="side">
-          <p class="rise"><span class="mouse">Point at a name</span><span class="touch">Tap a name</span> to put that effect on the whole photo. The editor has 107 of them.</p>
-          <div class="acts rise">
-            <button class="btn" id="own" type="button">Try it on your photo</button>
-            <a class="link" id="edit" href="app.html?effect=halftone-classic">Edit with Halftone</a>
-          </div>
-          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
-        </div>
+  <header class="top">
+    <a class="logo" href="./">Pixel Lab</a>
+    <nav><a href="#jobs">What it does</a><a href="#effects">All 107 effects</a><a href="#designs">Designs</a></nav>
+    <a class="link" href="app.html">Open the editor</a>
+  </header>
+
+  <section class="hero">
+    <div class="grid pitch">
+      <h1><span class="line" style="--i:0"><span>Skip the</span> <span class="fade">tutorial.</span></span> <span class="line" id="line" style="--i:1"><span>Drag one</span> <span>slider.</span></span></h1>
+      <p class="lead rise" style="--i:3">Pick from 107 effects, like halftone, chrome type and fluted glass, and watch your photo change as you move. The editor below is live. No Photoshop, no account, no upload.</p>
+      <div class="acts rise" style="--i:4">
+        <button class="btn" id="pick" type="button">Try it on my photo</button>
+        <a class="link" href="app.html?design">Start a design</a>
+        <input type="file" id="file" accept="image/*" hidden />
       </div>
-      <div class="grid copy" id="copy-off" aria-hidden="true">
-        <h2>Take them all off and the photo is still there</h2>
-        <div class="side"><p>Effects sit on top of the picture. Hide one, reorder them or undo, and the original has not changed.</p></div>
+    </div>
+    <div class="try rise" style="--i:5" id="try">
+      <div class="asks">
+        <div class="names" id="names" role="group" aria-label="Try an effect in the editor"></div>
+        <button class="names-full" id="full" type="button">Full screen</button>
       </div>
-      <p class="drop-note" id="drop-note" hidden>Drop it on the dog</p>
+      <div class="frame" id="frame"><img src="/hero/greyhound.webp" alt="" /><p class="note" id="note" role="status" hidden></p></div>
+      <button class="btn carry" id="carry" type="button">Finish and save in the full editor</button>
     </div>
   </section>
 
-  <main id="jobs"></main>
+  <section class="jobs grid" id="jobs">
+    <div class="picks" id="picks"></div>
+    <figure>
+      <a class="wipe" id="wipe"><img class="before" alt="" /><img class="after" alt="" /><i></i></a>
+      <figcaption><b id="wipe-name"></b><a class="link" id="wipe-link">Use this effect</a></figcaption>
+      <ul class="tiles" id="tiles"></ul>
+    </figure>
+  </section>
+
+  <section class="wall" id="effects">
+    <div class="grid head"><h2>All 107 effects</h2><p>Every picture here opens the editor with that effect already on.</p></div>
+    <div class="cats" id="cats" role="group" aria-label="Kind of effect"></div>
+    <ul class="covers" id="covers"></ul>
+    <button class="btn" id="more" type="button" hidden></button>
+  </section>
+
+  <section class="designs" id="designs">
+    <div class="grid head"><h2>No photo? Start from a design.</h2><p>Pick a poster, story or thumbnail and one of <span id="style-count">50</span> styles. You get the background and boxes that show where your picture and words go.</p></div>
+    <ul class="posters" id="posters"></ul>
+    <div class="acts"><a class="btn" href="app.html?design">Start a design</a></div>
+  </section>
 
   <section class="grid end">
     <h2>Your photo stays on your computer</h2>
     <div class="end-text">
-      <p>There is no upload and no account. The editor opens the file from your disk, does the work on your own graphics card, and saves the result back.</p>
+      <p>There is no upload and no account. The editor opens the file from your disk, does the work on your own graphics card, and saves a full-size PNG, JPG or WebP.</p>
       <p>All the effects need a current Chrome or Edge. Other browsers may get a smaller set.</p>
-      <div class="acts"><a class="btn" href="app.html">Open the editor</a><a class="link" href="app.html?design">Start a design</a></div>
+      <div class="acts"><a class="btn" href="app.html">Open the editor</a></div>
     </div>
   </section>
   <script type="module" src="/src/landing/main.js"></script>

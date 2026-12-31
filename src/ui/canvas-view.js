@@ -41,8 +41,9 @@ export function initCanvasView({ viewport, stage, canvas, empty, dropHint, hud }
     apply();
   }
 
+  const embedded = () => document.documentElement.classList.contains('embed'); // on the front page the wheel scrolls the page, Ctrl + wheel zooms
   viewport.addEventListener('wheel', (e) => {
-    if (!state.image) return;
+    if (!state.image || (embedded() && !e.ctrlKey)) return;
     e.preventDefault();
     const r = viewport.getBoundingClientRect();
     zoomTo(state.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);

@@ -8,17 +8,17 @@ const fx = (type, params = {}, opacity = 1, blend = 0) => ({ type, params, opaci
 
 export const BUILTIN = [
   { id: 'b-ascii-neon', name: 'ASCII Neon', builtin: true, stack: [
-    fx('ascii', { cell: 11, ramp: 'detailed', glow: 0.85, wash: 0.12, saturation: 2, contrast: 1.4, edges: 0.65 }),
+    fx('ascii', { cell: 8, ramp: 'detailed', glow: 0.5, wash: 0.12, saturation: 1.8, contrast: 1.3, edges: 0.2 }),
     fx('blur-bloom', { threshold: 0.6, amount: 0.7 }),
     fx('vignette', { amount: 0.45 }),
   ] },
   { id: 'b-ascii-term', name: 'ASCII Terminal', builtin: true, stack: [
-    fx('ascii', { cell: 12, colorMode: 1, glow: 0.8, wash: 0, edges: 0.7, contrast: 1.45 }),
+    fx('ascii', { cell: 8, colorMode: 1, glow: 0.45, wash: 0, edges: 0.2, contrast: 1.35 }),
     fx('glitch-scan', { intensity: 0.25 }),
     fx('vignette', { amount: 0.6 }),
   ] },
   { id: 'b-ascii-paper', name: 'ASCII Typewriter', builtin: true, stack: [
-    fx('ascii', { cell: 10, colorMode: 1, ink: '#1c1a17', bg: '#efe7d6', glow: 0, wash: 0, edges: 0.7, contrast: 1.35 }),
+    fx('ascii', { cell: 7.5, colorMode: 1, ink: '#1c1a17', bg: '#efe7d6', glow: 0, wash: 0, edges: 0.2, contrast: 1.3 }),
     fx('tex-paper', { intensity: 0.55 }, 1, 1),
   ] },
   { id: 'b-riso', name: 'Risograph Print', builtin: true, stack: [
@@ -39,7 +39,7 @@ export const BUILTIN = [
     fx('tex-bleed', { intensity: 0.5 }, 0.7),
   ] },
   { id: 'b-news', name: 'Vintage Newspaper', builtin: true, stack: [
-    fx('halftone-news', { spacing: 6, size: 6.5 }),
+    fx('halftone-news', { spacing: 4.5, size: 4.5 }),
     fx('tex-paper', { tint: '#e6d9bb', intensity: 0.8 }, 1, 1),
     fx('tex-vintage', { intensity: 0.3 }, 0.55),
     fx('tex-dust', { intensity: 0.7 }),
@@ -69,7 +69,7 @@ export const BUILTIN = [
     fx('vignette', { amount: 0.6 }),
   ] },
   { id: 'b-cmyk', name: 'Experimental CMYK', builtin: true, stack: [
-    fx('halftone-cmyk', { size: 8, spacing: 9, angM: 62 }),
+    fx('halftone-cmyk', { size: 5.5, spacing: 5.5, angM: 62 }),
     fx('glitch-rgb', { rOff: 6, bOff: -6, direction: 90 }, 0.8),
     fx('tex-paper', { intensity: 0.5 }, 1, 1),
   ] },
