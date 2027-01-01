@@ -2,7 +2,7 @@
 // sliders, until the visitor touches it.
 import { LOOKS, SIMPLE_LOOKS } from './looks.js';
 import { giveHandoff } from '../handoff.js';
-import { createLettering } from './lettering.js';
+import { livePrint } from './hero-print.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,7 +16,7 @@ export function startDemo() {
   frame.title = 'Pixel Lab editor';
   frame.allow = 'fullscreen; clipboard-read; clipboard-write';
   frame.src = 'app.html?embed' + (new URLSearchParams(location.search).get('engine') === 'canvas' ? '&engine=canvas' : ''); // ?engine=canvas shows the version without WebGPU
-  let letters = () => {}, lab = null, looks = [], now = 0, touched = false, edited = false, queued = null, own = null;
+  let lab = null, looks = [], now = 0, touched = false, edited = false, queued = null, own = null;
 
   const say = (t) => { $('note').textContent = t; $('note').hidden = !t; };
 
@@ -25,15 +25,13 @@ export function startDemo() {
     now = i;
     [...$('names').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     lab.fx.replaceStack(look.stack);
-    const type = look.stack[0].type;
-    if (!look.move || calm) { letters(type, 1); return true; }
+    if (!look.move || calm) return true;
     const [key, from, to] = look.move;
     const at = (x) => {
       const slider = doc.querySelector(`#controls input[type="range"][data-key="${key}"]`);
       if (!slider) return false;
       slider.value = x;
       slider.dispatchEvent(new Event('input', { bubbles: true }));
-      letters(type, (x - from) / (to - from));
       return true;
     };
     at(from);
@@ -68,6 +66,7 @@ export function startDemo() {
   };
 
   async function open(file) {
+    $('try').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
     if (!lab) { queued = file; return say('Opening your photo…'); }
     if (!/^image\//.test(file.type)) return say('That file is not a picture. Try a JPG, PNG or WebP.');
     stop(); run++;
@@ -75,10 +74,9 @@ export function startDemo() {
     own = file;
     await lab.openFiles([file], { replace: true });
     if (!edited) play(looks[now].stack[0].type.startsWith('tx-') ? 0 : now); // our demo word does not belong on their photo
-    if (matchMedia('(max-width: 760px)').matches) $('try').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
   }
 
-  addEventListener('message', async (e) => {
+  addEventListener('message', (e) => {
     if (e.source !== frame.contentWindow || e.origin !== location.origin || e.data !== 'pixellab-ready') return;
     lab = frame.contentWindow.__pixellab;
     looks = lab.engine.kind === 'webgpu' ? LOOKS : SIMPLE_LOOKS;
@@ -94,18 +92,12 @@ export function startDemo() {
       [...$('names').children].forEach((b) => b.setAttribute('aria-pressed', 'false'));
     }, { capture: true });
     $('try').classList.add('live');
-    letters = await createLettering($('line'), lab, frame).catch(() => () => {});
-    // the visitor's own hand on that slider moves the headline too
-    frame.contentDocument.addEventListener('input', (ev) => {
-      const { move, stack } = looks[now], el = ev.target;
-      if (!ev.isTrusted || !move || el.dataset?.key !== move[0] || lab.state.stack.at(-1)?.type !== stack[0].type) return;
-      letters(stack[0].type, Math.min(1.6, Math.max(0, (el.value - move[1]) / (move[2] - move[1]))));
-    });
+    livePrint($('print'), lab).catch((e) => console.warn('Hero picture:', e));
     if (queued) open(queued); else if (calm) play(0); else wait(500).then(tour);
   });
   $('frame').append(frame);
 
-  // a photo dropped anywhere on the page, or picked with the button, opens in the editor above
+  // a photo dropped anywhere on the page, or picked with the button, opens in the editor
   $('pick').onclick = () => $('file').click();
   $('file').onchange = (e) => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ''; };
   const files = (e) => [...(e.dataTransfer?.types || [])].includes('Files');

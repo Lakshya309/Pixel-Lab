@@ -19,16 +19,21 @@
   </header>
 
   <section class="hero">
-    <div class="grid pitch">
-      <h1><span class="line" style="--i:0"><span>Skip the</span> <span class="fade">tutorial.</span></span> <span class="line" id="line" style="--i:1"><span>Drag one</span> <span>slider.</span></span></h1>
-      <p class="lead rise" style="--i:3">Pick from 107 effects, like halftone, chrome type and fluted glass, and watch your photo change as you move. The editor below is live. No Photoshop, no account, no upload.</p>
-      <div class="acts rise" style="--i:4">
+    <div class="pitch">
+      <h1><span class="rise" style="--i:0">Skip the</span> <span class="rise" style="--i:1">tutorial.</span> <span class="rise" style="--i:2">Drag one</span> <span class="rise" style="--i:3">slider.</span></h1>
+      <p class="lead rise" style="--i:5">107 photo effects that run in your browser. Open a photo, pick an effect and move the slider. No account, no upload.</p>
+      <div class="acts rise" style="--i:6">
         <button class="btn" id="pick" type="button">Try it on my photo</button>
         <a class="link" href="app.html?design">Start a design</a>
         <input type="file" id="file" accept="image/*" hidden />
       </div>
     </div>
-    <div class="try rise" style="--i:5" id="try">
+    <div class="print" id="print"><img src="/hero/icecream-print.webp" width="1006" height="1503" alt="A hand holding a melting ice cream cone, printed in halftone dots" fetchpriority="high" /></div>
+  </section>
+
+  <section class="tryit" id="tryit">
+    <div class="grid head"><h2>Try it right here</h2><p>This is the real editor. Pick an effect, move its slider, or drop in your own photo.</p></div>
+    <div class="try" id="try">
       <div class="asks">
         <div class="names" id="names" role="group" aria-label="Try an effect in the editor"></div>
         <button class="names-full" id="full" type="button">Full screen</button>

@@ -238,7 +238,7 @@ Original image (never modified)
 | `src/fallback/` | Canvas 2D engine used when WebGPU isn't available. |
 | `src/design/` | The 55 design styles and their layouts. |
 | `src/text/` | Text rendering and font loading. |
-| `index.html`, `src/landing/` | The front page. The editor in the hero is the real one (`app.html?embed` in a frame); `demo.js` makes the edits in `looks.js` by moving its sliders until the visitor takes over, and passes a dropped photo to it. `lettering.js` has the same engine draw the second line of the headline, so it wears the effect that is on the photo. `groups.js` lists the before and after pictures. The fonts in `public/fonts` (Climate Crisis, Familjen Grotesk) are under the SIL Open Font License, included there. The effect wall and the design posters are built from the editor's own lists. |
+| `index.html`, `src/landing/` | The front page. The editor below the hero is the real one (`app.html?embed` in a frame); `demo.js` makes the edits in `looks.js` by moving its sliders until the visitor takes over, and passes a dropped photo to it. `hero-print.js` has the same engine print the hero picture, with dots that follow the pointer. `groups.js` lists the before and after pictures. The fonts in `public/fonts` (Climate Crisis, Familjen Grotesk) are under the SIL Open Font License, included there. The effect wall and the design posters are built from the editor's own lists. |
 | `app.html` | The editor. `?effect=<id>` opens it with an effect on a photo, `?design` opens the guided start. |
 | `public/covers/`, `tools/covers/` | Library covers, the photos they are made from, and the script that makes them. |
 | `src/ui/` | Toolbar, library, settings, stack, crop tool, design wizard and guides, Color Range, Texture Lab. |
